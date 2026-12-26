@@ -1,4 +1,4 @@
-/data
+/data/datasets/
 /img_align_celeba
 /PH2Dataset
 *.pth

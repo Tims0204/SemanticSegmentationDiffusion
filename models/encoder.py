@@ -25,6 +25,11 @@ import torch.nn as nn
 import re
 
 
+def weights_path(filename):
+    """Location of a backbone checkpoint: $P2SDIFF_PRETRAINED_DIR or ./pretrained."""
+    return os.path.join(os.environ.get("P2SDIFF_PRETRAINED_DIR", "pretrained"), filename)
+
+
 class _PretrainedPyramid(nn.Module):
     """Shared logic for pretrained pyramid backbones (ImageNet norm + freeze)."""
 
@@ -90,11 +95,11 @@ class ConvNeXtConditioner(_PretrainedPyramid):
     def __init__(self, backbone="convnext_tiny", pretrained=True, freeze=False, stem_dim=32):
         super().__init__()
         if backbone == "convnext_tiny":
-            checkpoint_path="/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/convnext_tiny.pth"
+            checkpoint_path=weights_path("convnext_tiny.pth")
         elif backbone == "convnext_base":
-            checkpoint_path="/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/convnext_base.pth"
+            checkpoint_path=weights_path("convnext_base.pth")
         elif backbone == "convnext_small":
-            checkpoint_path="/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/convnext_small.pth"
+            checkpoint_path=weights_path("convnext_small.pth")
         
         import timm  # local import: only needed for this encoder
         self.backbone = timm.create_model(
@@ -139,7 +144,7 @@ class ResNetConditioner(_PretrainedPyramid):
     def __init__(self, backbone="resnet50", pretrained=True, freeze=False, stem_dim=32):
         super().__init__()
         if backbone == "resnet50":
-            checkpoint_path = "/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/resnet50_a1_0-14fe96d1.pth"
+            checkpoint_path = weights_path("resnet50_a1_0-14fe96d1.pth")
         else:
             raise ValueError(f"Unknown ResNet backbone '{backbone}'")
 
@@ -187,7 +192,7 @@ class SwinConditioner(_PretrainedPyramid):
                  freeze=False, stem_dim=32):
         super().__init__()
         if backbone == "swin_tiny_patch4_window7_224":
-            checkpoint_path = "/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/swin_tiny_patch4_window7_224_22kto1k_finetune.pth"
+            checkpoint_path = weights_path("swin_tiny_patch4_window7_224_22kto1k_finetune.pth")
         else:
             raise ValueError(f"Unknown Swin backbone '{backbone}'")
 
@@ -302,7 +307,7 @@ def build_conditioner(cfg):
     elif cfg.encoder == "pvt":
         return PVTConditioner(
             variant=cfg.pvt_variant,
-            pretrained_path = "/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/pvt_v2_b2.pth",
+            pretrained_path = weights_path("pvt_v2_b2.pth"),
             freeze=cfg.freeze_backbone, stem_dim=cfg.stem_dim,
         )
     elif cfg.encoder == "resnet":
@@ -322,7 +327,7 @@ def build_conditioner(cfg):
             pretrained=cfg.pretrained, freeze=cfg.freeze_backbone,
             stem_dim=cfg.stem_dim,
             checkpoint_path=getattr(cfg, "vmamba_checkpoint",
-                "/loctmp/sit28238/SemanticSegmentationDiffusion/pretrained/vssm1_tiny_0230s_ckpt_epoch_264.pth"),
+                weights_path("vssm1_tiny_0230s_ckpt_epoch_264.pth")),
         )
         
     raise ValueError(f"Unknown encoder '{cfg.encoder}' (expected 'convnext', 'pvt', or 'unet').")
