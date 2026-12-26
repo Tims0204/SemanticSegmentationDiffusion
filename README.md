@@ -94,6 +94,31 @@ global branch still always sees the full pyramid.
 contours before their error propagates into later steps; and again
 post-hoc, as a final cleanup pass once sampling is done.
 
+## Setup
+
+The code runs as a package named `x0_prediction`, so clone it into a folder
+with that name and run the commands below from the parent directory:
+
+```bash
+git clone https://github.com/Tims0204/SemanticSegmentationDiffusion.git x0_prediction
+pip install -r x0_prediction/requirements.txt
+```
+
+- **Data:** preprocessed arrays are read from
+  `<skin_root>/<DATASET>/np/{X,Y}_{tr,vl,te}_224x224.npy`
+  (`--skin_root`, default `data/datasets`). Which splits a dataset needs is
+  described in `data/seg_datasets.py`.
+- **Backbone weights:** put the checkpoints into `./pretrained`, or set
+  `P2SDIFF_PRETRAINED_DIR`. The expected file names are listed in
+  `models/encoder.py`. The default encoder needs `convnext_tiny.pth`, saved
+  from timm's `features_only` model:
+
+  ```python
+  import timm, torch
+  m = timm.create_model("convnext_tiny", pretrained=True, features_only=True, out_indices=(0, 1, 2, 3))
+  torch.save(m.state_dict(), "pretrained/convnext_tiny.pth")
+  ```
+
 ## Example runs
 
 **Attention sampler + global attention, dropping 2 coarsest scales:**
